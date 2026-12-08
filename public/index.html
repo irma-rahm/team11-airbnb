@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stay Finder</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Stay Finder</a>
+      <span class="header-note">Find a place that feels like yours</span>
+    </header>
+
+    <main>
+      <section class="search-panel" aria-labelledby="page-title">
+        <p class="eyebrow">YOUR NEXT STAY</p>
+        <h1 id="page-title">Find a place to stay</h1>
+        <p class="intro">Search a city or neighborhood to explore real Airbnb listings.</p>
+        <form id="search-form">
+          <label for="location">City or neighborhood</label>
+          <div class="search-row">
+            <input id="location" name="location" type="search" maxlength="80" placeholder="Try Porto or Brooklyn" autocomplete="off">
+            <button type="submit">Search stays</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-heading">
+        <div class="results-heading-row">
+          <h2 id="results-heading">Explore stays</h2>
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+        </div>
+        <p id="message" class="message" role="status">Search a city or neighborhood to see available listings.</p>
+        <div id="listings" class="listing-grid"></div>
+      </section>
+    </main>
+
+    <footer>Listings from the sample Airbnb database.</footer>
+  </body>
+</html>
