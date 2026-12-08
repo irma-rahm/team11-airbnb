@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StayFinder</title>
+<style>
+  :root { --ink:#1d1d1f; --muted:#6e6e73; --accent:#e0475b; --bg:#fafafa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:20px 32px; background:#fff; border-bottom:1px solid #eee; display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:26px; color:var(--accent); }
+  .tag { color:var(--muted); font-size:14px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; margin-left:auto; }
+  input, select, button { font-size:15px; padding:9px 12px; border:1px solid #ccc; border-radius:8px; }
+  button { background:var(--accent); color:#fff; border:none; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid #ccc; }
+  nav { padding:12px 32px; display:flex; gap:8px; }
+  main { padding:8px 32px 40px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:20px; }
+  .card { background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.08); display:flex; flex-direction:column; }
+  .card img { width:100%; height:170px; object-fit:cover; background:#ddd; }
+  .ph { height:170px; display:flex; align-items:flex-end; padding:12px; color:#fff; font-weight:700; font-size:20px; }
+  .body { padding:12px 14px; display:flex; flex-direction:column; gap:4px; flex:1; }
+  .name { font-weight:600; }
+  .meta { color:var(--muted); font-size:13px; }
+  .row { display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:8px; }
+  .price { font-weight:700; }
+  .actions { display:flex; gap:6px; }
+  .actions button { font-size:13px; padding:6px 10px; }
+  #status { color:var(--muted); margin:6px 0 14px; }
+  dialog { border:none; border-radius:12px; width:min(480px,92vw); padding:22px; }
+  .log div { padding:6px 0; border-bottom:1px solid #eee; font-size:14px; }
+  .ok { color:#1a7f37; } .no { color:#c62828; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>StayFinder</h1><div class="tag">Great stays under your budget</div></div>
+  <form id="search">
+    <input id="q" placeholder="City or neighborhood (try Porto)" size="26">
+    <input id="max" type="number" placeholder="Max $/night" style="width:130px">
+    <select id="sort"><option value="price">Cheapest first</option><option value="rating">Best rated first</option></select>
+    <button>Search</button>
+  </form>
+</header>
+<nav><button class="ghost" id="showSearch">Search results</button><button class="ghost" id="showSaved">My trip ♥</button></nav>
+<main><div id="status"></div><div class="grid" id="grid"></div></main>
+
+<dialog id="book">
+  <h3 id="bookTitle"></h3>
+  <p class="meta">Pick a night. The database allows only one booking per listing per night.</p>
+  <p><input id="night" type="date"> <input id="guest" placeholder="Your name" size="12"> <button id="doBook">Book</button></p>
+  <p><button class="ghost" id="race">Two guests click Book at the same moment</button></p>
+  <div class="log" id="log"></div>
+  <p style="text-align:right"><button class="ghost" id="closeBook">Close</button></p>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+let current = null;
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function render(rows, savedView) {
+  const grid = $('grid');
+  grid.innerHTML = '';
+  for (const l of rows) {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <img src="${esc(l.photo || '')}" alt="" loading="lazy">
+      <div class="body">
+        <div class="name">${esc(l.name)}</div>
+        <div class="meta">${esc(l.area || '')}${l.area ? ', ' : ''}${esc(l.city || '')} · ${esc(l.room)} · ${l.guests} guests</div>
+        <div class="meta">${l.rating ? '★ ' + l.rating + '/100' : 'No rating yet'}</div>
+        <div class="row"><span class="price">$${l.price}<span class="meta"> /night</span></span>
+          <span class="actions">
+            <button class="ghost act-save">${savedView ? 'Remove' : '♥ Save'}</button>
+            <button class="act-book">Book</button>
+          </span></div>
+      </div>`;
+    div.querySelector('img').onerror = e => {
+      // Many photo links in this 2019 dataset no longer work: show a colored tile instead.
+      const ph = document.createElement('div');
+      ph.className = 'ph';
+      const hue = [...String(l.id)].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+      ph.style.background = `linear-gradient(135deg, hsl(${hue},55%,62%), hsl(${(hue + 40) % 360},55%,48%))`;
+      ph.textContent = l.city || '';
+      e.target.replaceWith(ph);
+    };
+    div.querySelector('.act-save').onclick = () => savedView ? unsave(l.id) : save(l.id);
+    div.querySelector('.act-book').onclick = () => openBook(l);
+    grid.appendChild(div);
+  }
+}
+
+async function search(e) {
+  if (e) e.preventDefault();
+  const p = new URLSearchParams({ q: $('q').value, maxPrice: $('max').value, sort: $('sort').value });
+  const rows = await (await fetch('/api/search?' + p)).json();
+  $('status').textContent = `${rows.length} stays found`;
+  render(rows, false);
+}
+async function showSaved() {
+  const rows = await (await fetch('/api/saved')).json();
+  $('status').textContent = rows.length ? `${rows.length} saved for your trip` : 'Nothing saved yet. Tap ♥ Save on a stay.';
+  render(rows, true);
+}
+async function save(id) {
+  await fetch('/api/saved', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ listing_id: id }) });
+  $('status').textContent = 'Saved to My trip ♥';
+}
+async function unsave(id) { await fetch('/api/saved/' + encodeURIComponent(id), { method: 'DELETE' }); showSaved(); }
+
+async function openBook(l) {
+  current = l;
+  $('bookTitle').textContent = 'Book: ' + l.name;
+  $('log').innerHTML = '';
+  if (!$('night').value) $('night').value = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  const b = await (await fetch('/api/bookings/' + encodeURIComponent(l.id))).json();
+  if (b.length) logLine('Already booked: ' + b.map(x => x.night + ' (' + x.guest + ')').join(', '), '');
+  $('book').showModal();
+}
+function logLine(text, cls) {
+  const d = document.createElement('div');
+  d.className = cls; d.textContent = text;
+  $('log').prepend(d);
+}
+async function bookAs(guest) {
+  const r = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ listing_id: current.id, night: $('night').value, guest }) });
+  const j = await r.json();
+  logLine((j.ok ? '✅ ' : '⛔ ') + j.message, j.ok ? 'ok' : 'no');
+}
+$('doBook').onclick = () => bookAs($('guest').value || 'You');
+$('race').onclick = () => Promise.all([bookAs('Ana'), bookAs('Ben')]);
+$('closeBook').onclick = () => $('book').close();
+$('search').onsubmit = search;
+$('showSearch').onclick = () => search();
+$('showSaved').onclick = showSaved;
+$('q').value = 'Porto';
+search();
+</script>
+</body>
+</html>
