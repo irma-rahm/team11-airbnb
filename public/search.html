@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stay Finder | Search</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/common.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Stay Finder</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="/">Dashboard</a>
+        <a class="nav-link active" href="/search.html" aria-current="page">Search</a>
+        <a class="nav-link" href="/saved.html">Saved plan</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-heading" aria-labelledby="page-title">
+        <p class="eyebrow">FIND AN AFFORDABLE STAY</p>
+        <h1 id="page-title">Search stays</h1>
+        <p class="intro">Find a neighborhood and nightly price that fit your budget.</p>
+      </section>
+
+      <section class="search-panel" aria-label="Listing search">
+        <form id="search-form">
+          <div class="search-controls">
+            <label class="control-field location-field" for="location">
+              City or neighborhood
+              <input id="location" name="location" type="search" maxlength="80" placeholder="For example, Porto or Brooklyn" autocomplete="off">
+            </label>
+            <label class="control-field" for="sort-order">
+              Sort by
+              <select id="sort-order" name="sort">
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="rating">Top rated</option>
+              </select>
+            </label>
+            <label class="control-field" for="max-price">
+              Nightly budget
+              <select id="max-price" name="maxPrice">
+                <option value="any">Any price</option>
+                <option value="50">Up to $50</option>
+                <option value="100">Up to $100</option>
+                <option value="200">Up to $200</option>
+              </select>
+            </label>
+            <button class="primary-button" type="submit">Search</button>
+          </div>
+          <div class="trip-date-row">
+            <label class="control-field date-field" for="check-in">Check-in
+              <input id="check-in" name="checkIn" type="date">
+            </label>
+            <label class="control-field date-field" for="check-out">Check-out
+              <input id="check-out" name="checkOut" type="date">
+            </label>
+            <p class="helper-text">Choose dates first. Saved stays show an Unsave button for those dates.</p>
+          </div>
+        </form>
+        <p id="plan-message" class="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-heading">
+        <div class="results-heading-row">
+          <h2 id="results-heading">Available stays</h2>
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+        </div>
+        <p id="message" class="message" role="status">Search a city or neighborhood to see available listings.</p>
+        <div id="listings" class="listing-grid"></div>
+      </section>
+    </main>
+
+    <footer>Nightly prices from the sample Airbnb database.</footer>
+  </body>
+</html>

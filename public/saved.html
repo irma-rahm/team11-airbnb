@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stay Finder | Saved plan</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/common.js" defer></script>
+    <script src="/saved.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Stay Finder</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="/">Dashboard</a>
+        <a class="nav-link" href="/search.html">Search</a>
+        <a class="nav-link active" href="/saved.html" aria-current="page">Saved plan</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-heading" aria-labelledby="page-title">
+        <p class="eyebrow">ONE SHARED PLAN</p>
+        <h1 id="page-title">Saved plan</h1>
+        <p class="intro">Edit dates or remove stays from your shared plan.</p>
+      </section>
+
+      <section class="content-panel" aria-labelledby="saved-heading">
+        <div class="section-heading">
+          <h2 id="saved-heading">Plan summary</h2>
+          <p class="page-note">Shared with everyone using this app.</p>
+        </div>
+        <div class="summary-grid plan-summary-grid">
+          <article class="summary-card">
+            <p class="summary-label">Saved stays</p>
+            <p id="saved-count" class="summary-value">—</p>
+          </article>
+          <article class="summary-card">
+            <p class="summary-label">Total nights</p>
+            <p id="saved-nights" class="summary-value">—</p>
+          </article>
+          <article class="summary-card">
+            <p class="summary-label">Estimated total</p>
+            <p id="saved-cost" class="summary-value">—</p>
+          </article>
+        </div>
+        <p id="saved-cost-note" class="summary-help">Estimate uses nightly price × stay nights; taxes and fees aren't included.</p>
+        <p id="saved-message" class="message" role="status" aria-live="polite">Loading saved stays…</p>
+        <div id="saved-stays" class="saved-stay-list"></div>
+        <div id="empty-plan" class="empty-state" hidden>
+          <p>No stays saved yet. Search for a listing and add travel dates.</p>
+          <a class="text-link" href="/search.html">Search stays</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>Plan together, travel smarter.</footer>
+  </body>
+</html>

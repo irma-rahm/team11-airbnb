@@ -3,40 +3,86 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Stay Finder</title>
+    <title>Stay Finder | Dashboard</title>
     <link rel="stylesheet" href="/styles.css">
-    <script src="/app.js" defer></script>
+    <script src="/common.js" defer></script>
+    <script src="/dashboard.js" defer></script>
   </head>
   <body>
     <header class="site-header">
       <a class="brand" href="/">Stay Finder</a>
-      <span class="header-note">Find a place that feels like yours</span>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="/" aria-current="page">Dashboard</a>
+        <a class="nav-link" href="/search.html">Search</a>
+        <a class="nav-link" href="/saved.html">Saved plan</a>
+      </nav>
     </header>
 
     <main>
-      <section class="search-panel" aria-labelledby="page-title">
-        <p class="eyebrow">YOUR NEXT STAY</p>
-        <h1 id="page-title">Find a place to stay</h1>
-        <p class="intro">Search a city or neighborhood to explore real Airbnb listings.</p>
-        <form id="search-form">
-          <label for="location">City or neighborhood</label>
-          <div class="search-row">
-            <input id="location" name="location" type="search" maxlength="80" placeholder="Try Porto or Brooklyn" autocomplete="off">
-            <button type="submit">Search stays</button>
-          </div>
-        </form>
+      <section class="page-heading" aria-labelledby="page-title">
+        <p class="eyebrow">YOUR TRAVEL OVERVIEW</p>
+        <h1 id="page-title">Dashboard</h1>
+        <p class="intro">Your saved stays are your plan. See upcoming dates and compare neighborhood prices.</p>
       </section>
 
-      <section class="results-section" aria-labelledby="results-heading">
-        <div class="results-heading-row">
-          <h2 id="results-heading">Explore stays</h2>
-          <p id="result-count" class="result-count" aria-live="polite"></p>
+      <section aria-labelledby="upcoming-heading">
+        <div class="section-heading">
+          <h2 id="upcoming-heading">Upcoming stays</h2>
+          <a class="text-link" href="/saved.html">View saved plan</a>
         </div>
-        <p id="message" class="message" role="status">Search a city or neighborhood to see available listings.</p>
-        <div id="listings" class="listing-grid"></div>
+        <div class="summary-grid">
+          <article class="summary-card">
+            <p class="summary-label">Upcoming stays</p>
+            <p id="upcoming-count" class="summary-value">—</p>
+          </article>
+          <article class="summary-card">
+            <p class="summary-label">Next check-in</p>
+            <p id="next-check-in" class="summary-value">—</p>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label-row">
+              <p class="summary-label">Planned nights</p>
+              <button
+                id="planned-nights-notice"
+                class="notice-toggle"
+                type="button"
+                aria-label="Show how planned nights are calculated"
+                aria-expanded="false"
+                aria-controls="planned-nights-detail"
+              >i</button>
+            </div>
+            <p id="planned-nights" class="summary-value">—</p>
+            <p id="planned-nights-detail" class="summary-help" hidden>Loading stay details…</p>
+          </article>
+        </div>
+        <p id="upcoming-message" class="message" role="status" aria-live="polite">Loading your plan…</p>
+        <div id="upcoming-stays" class="upcoming-list"></div>
+        <div id="empty-upcoming" class="empty-state" hidden>
+          <p>No upcoming stays yet. Find a listing and save it with travel dates.</p>
+          <a class="text-link" href="/search.html">Search stays</a>
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="comparison-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BUDGET CHECK</p>
+            <h2 id="comparison-heading">Compare neighborhoods</h2>
+          </div>
+          <p class="page-note">Averages are compared within one market.</p>
+        </div>
+        <form id="dashboard-form" class="dashboard-form">
+          <label class="control-field" for="dashboard-market">City or market
+            <input id="dashboard-market" name="market" type="search" list="market-options" maxlength="80" placeholder="Choose a market, like New York" required>
+            <datalist id="market-options"></datalist>
+          </label>
+          <button type="submit">Compare prices</button>
+        </form>
+        <p id="dashboard-message" class="message" role="status" aria-live="polite">Choose a market to compare nightly prices.</p>
+        <div id="neighborhood-prices" class="neighborhood-prices"></div>
       </section>
     </main>
 
-    <footer>Listings from the sample Airbnb database.</footer>
+    <footer>Plan together, travel smarter.</footer>
   </body>
 </html>
