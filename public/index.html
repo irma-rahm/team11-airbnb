@@ -73,12 +73,17 @@
         </div>
         <form id="dashboard-form" class="dashboard-form">
           <label class="control-field" for="dashboard-market">City or market
-            <input id="dashboard-market" name="market" type="search" list="market-options" maxlength="80" placeholder="Choose a market, like New York" required>
-            <datalist id="market-options"></datalist>
+            <select id="dashboard-market" name="market" required>
+              <option value="" disabled selected>Loading markets…</option>
+            </select>
           </label>
           <button type="submit">Compare prices</button>
         </form>
         <p id="dashboard-message" class="message" role="status" aria-live="polite">Choose a market to compare nightly prices.</p>
+        <figure id="neighborhood-chart" class="neighborhood-chart" aria-labelledby="neighborhood-chart-title" hidden>
+          <figcaption id="neighborhood-chart-title">Average nightly price by neighborhood</figcaption>
+          <div id="neighborhood-chart-plot" class="neighborhood-chart-plot"></div>
+        </figure>
         <div id="neighborhood-prices" class="neighborhood-prices"></div>
       </section>
     </main>

@@ -18,9 +18,11 @@ const upcomingStays = document.querySelector('#upcoming-stays');
 const emptyUpcoming = document.querySelector('#empty-upcoming');
 const dashboardForm = document.querySelector('#dashboard-form');
 const marketInput = document.querySelector('#dashboard-market');
-const marketOptions = document.querySelector('#market-options');
+const marketOptions = marketInput;
 const dashboardMessage = document.querySelector('#dashboard-message');
 const neighborhoodPrices = document.querySelector('#neighborhood-prices');
+const neighborhoodChart = document.querySelector('#neighborhood-chart');
+const neighborhoodChartPlot = document.querySelector('#neighborhood-chart-plot');
 
 plannedNightsNotice.addEventListener('click', () => {
   const isExpanded = plannedNightsNotice.getAttribute('aria-expanded') === 'true';
@@ -103,8 +105,13 @@ async function loadMarkets() {
     markets.forEach(market => {
       const option = document.createElement('option');
       option.value = market;
+      option.textContent = market;
       marketOptions.append(option);
     });
+    if (markets.length > 0) {
+      marketInput.value = markets[0];
+      compareNeighborhoods(markets[0]);
+    }
   } catch (error) {
     dashboardMessage.textContent = error.message;
   }
@@ -130,18 +137,79 @@ function createNeighborhoodRow(neighborhood, maxPrice) {
   return row;
 }
 
+function createNeighborhoodChart(results, market) {
+  neighborhoodChartPlot.replaceChildren();
+  const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  chart.setAttribute('viewBox', `0 0 800 ${28 + results.length * 35 + 10}`);
+  chart.setAttribute('role', 'img');
+  chart.setAttribute(
+    'aria-label',
+    `Bar chart of average nightly prices in ${market}. ${results
+      .map(item => `${item.name}: ${priceFormatter.format(item.averageNightlyPrice)}`)
+      .join(', ')}`
+  );
+
+  const maxPrice = Math.max(...results.map(item => item.averageNightlyPrice));
+  const chartLeft = 190;
+  const chartRight = 760;
+  const chartWidth = chartRight - chartLeft;
+
+  results.forEach((item, index) => {
+    const y = 28 + index * 35;
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', '178');
+    label.setAttribute('y', String(y + 19));
+    label.setAttribute('text-anchor', 'end');
+    label.setAttribute('class', 'chart-label');
+    label.textContent = item.name.length > 20 ? `${item.name.slice(0, 19)}…` : item.name;
+    chart.append(label);
+
+    const track = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    track.setAttribute('x', String(chartLeft));
+    track.setAttribute('y', String(y));
+    track.setAttribute('width', String(chartWidth));
+    track.setAttribute('height', '22');
+    track.setAttribute('rx', '11');
+    track.setAttribute('class', 'chart-track');
+    chart.append(track);
+
+    const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const barWidth = Math.max(8, (item.averageNightlyPrice / maxPrice) * chartWidth);
+    bar.setAttribute('x', String(chartLeft));
+    bar.setAttribute('y', String(y));
+    bar.setAttribute('width', String(barWidth));
+    bar.setAttribute('height', '22');
+    bar.setAttribute('rx', '11');
+    bar.setAttribute('class', 'chart-bar');
+    chart.append(bar);
+
+    const value = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    value.setAttribute('x', String(chartLeft + barWidth + 8));
+    value.setAttribute('y', String(y + 16));
+    value.setAttribute('class', 'chart-value');
+    value.textContent = priceFormatter.format(item.averageNightlyPrice);
+    chart.append(value);
+  });
+
+  neighborhoodChartPlot.append(chart);
+  neighborhoodChart.hidden = false;
+}
+
 async function compareNeighborhoods(market) {
   neighborhoodPrices.replaceChildren();
+  neighborhoodChart.hidden = true;
   dashboardMessage.textContent = 'Comparing prices…';
   try {
     const query = new URLSearchParams({ market });
     const response = await fetch(`/api/neighborhood-prices?${query}`);
     const results = await readJson(response, 'Could not compare neighborhood prices.');
     if (results.length === 0) {
+      neighborhoodChart.hidden = true;
       dashboardMessage.textContent = `No neighborhood prices found for “${market}”. Choose a market from the suggestions.`;
       return;
     }
 
+    createNeighborhoodChart(results, market);
     const maxPrice = Math.max(...results.map(item => item.averageNightlyPrice));
     results.forEach(item => neighborhoodPrices.append(createNeighborhoodRow(item, maxPrice)));
     dashboardMessage.textContent = `The ${results.length} most affordable neighborhoods in ${market}.`;

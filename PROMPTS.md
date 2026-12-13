@@ -10,4 +10,6 @@ One line per request to the AI: date, the prompt, what it did. (The agent adds t
 2026-12-11 | 4 = 2 + 2 nights across 2 upcoming saved stays. put this part in a notice icon in Planned nights card and show up only when user click it | Hid the planned-nights breakdown behind an accessible notice button that toggles on click.
 2026-12-11 | adjust color for the background and sidebars to make the layout better, also adjust the layout and font for planned stay cards on dashboard, now it is still feel like squeezed together, probably make the font smaller, or make the card wider or put 2 nights $12 / night in one row | Refreshed the page and navigation colors, widened Dashboard stay cards, and aligned nights with nightly price using smaller text.
 2026-12-11 | The red feels too bright for it, probably adjust the color and also the icon on the top left should also have the font as the title | Muted the red accents to terracotta and matched the Stay Finder logo typeface to the page titles.
+2026-12-13 | i cannot see the chart at the moment | Auto-selected the first available market and loaded its aggregation-backed chart when the dashboard opens.
+2026-12-13 | City or market seems to can only compare barcelona | Replaced the ambiguous text autocomplete with a visible dropdown, labeled all market options, and retained the default chart.
 
