@@ -1,11 +1,13 @@
 const {
   formatDate,
+  getOwnerId,
   listingPhoto,
   makeElement,
   nightsBetween,
   planCost,
   priceFormatter,
   readJson,
+  savedStaysUrl,
   stayCost,
   totalCostFormatter
 } = window.StayFinder;
@@ -110,6 +112,7 @@ async function updateStayDates(stay, checkInInput, checkOutInput, button, status
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        ownerId: getOwnerId(),
         listingId: stay.listingId,
         checkIn: stay.checkIn,
         checkOut: stay.checkOut,
@@ -118,7 +121,7 @@ async function updateStayDates(stay, checkInInput, checkOutInput, button, status
       })
     });
     await readJson(response, 'Could not update this stay.');
-    await loadSavedStays('Stay dates updated in your shared plan.');
+    await loadSavedStays('Stay dates updated in your personal plan.');
   } catch (error) {
     status.textContent = error.message;
     button.disabled = false;
@@ -133,13 +136,14 @@ async function removeSavedStay(stay, button, status) {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        ownerId: getOwnerId(),
         listingId: stay.listingId,
         checkIn: stay.checkIn,
         checkOut: stay.checkOut
       })
     });
     await readJson(response, 'Could not remove this stay.');
-    await loadSavedStays('Stay removed from your shared plan.');
+    await loadSavedStays('Stay removed from your personal plan.');
   } catch (error) {
     status.textContent = error.message;
     button.disabled = false;
@@ -149,7 +153,7 @@ async function removeSavedStay(stay, button, status) {
 async function loadSavedStays(updateMessage = '') {
   savedMessage.textContent = 'Loading saved stays…';
   try {
-    const response = await fetch('/api/saved-stays');
+    const response = await fetch(savedStaysUrl());
     const stays = await readJson(response, 'Could not load saved stays.');
     savedStays.replaceChildren();
     savedCount.textContent = String(stays.length);
@@ -167,7 +171,7 @@ async function loadSavedStays(updateMessage = '') {
     stays.forEach(stay => savedStays.append(createSavedCard(stay)));
     savedMessage.textContent = updateMessage || (
       stays.length
-        ? `${stays.length} saved ${stays.length === 1 ? 'stay' : 'stays'} in your shared plan.`
+        ? `${stays.length} saved ${stays.length === 1 ? 'stay' : 'stays'} in your personal plan.`
         : ''
     );
   } catch (error) {

@@ -1,4 +1,6 @@
 (() => {
+  const ownerIdStorageKey = 'stayFinderOwnerId';
+  const ownerIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const priceFormatter = new Intl.NumberFormat(undefined, {
     style: 'currency',
     currency: 'USD',
@@ -16,6 +18,25 @@
     if (className) element.className = className;
     if (text) element.textContent = text;
     return element;
+  }
+
+  function getOwnerId() {
+    let ownerId = window.localStorage.getItem(ownerIdStorageKey);
+    if (ownerId && ownerIdPattern.test(ownerId)) {
+      return ownerId;
+    }
+    if (!window.crypto || typeof window.crypto.randomUUID !== 'function') {
+      throw new Error('This browser cannot create a personal saved plan. Please use an updated browser.');
+    }
+
+    ownerId = window.crypto.randomUUID();
+    window.localStorage.setItem(ownerIdStorageKey, ownerId);
+    return ownerId;
+  }
+
+  function savedStaysUrl() {
+    const query = new URLSearchParams({ ownerId: getOwnerId() });
+    return `/api/saved-stays?${query}`;
   }
 
   function listingPhoto(url, alt, className) {
@@ -74,12 +95,14 @@
 
   window.StayFinder = {
     formatDate,
+    getOwnerId,
     listingPhoto,
     makeElement,
     nightsBetween,
     planCost,
     priceFormatter,
     readJson,
+    savedStaysUrl,
     stayCost,
     totalCostFormatter
   };

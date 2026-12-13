@@ -5,6 +5,7 @@ const {
   nightsBetween,
   priceFormatter,
   readJson,
+  savedStaysUrl,
   stayCost,
   totalCostFormatter
 } = window.StayFinder;
@@ -65,7 +66,7 @@ function createUpcomingCard(stay) {
 
 async function loadUpcomingStays() {
   try {
-    const response = await fetch('/api/saved-stays');
+    const response = await fetch(savedStaysUrl());
     const stays = await readJson(response, 'Could not load upcoming stays.');
     const today = new Date().toISOString().slice(0, 10);
     const upcoming = stays

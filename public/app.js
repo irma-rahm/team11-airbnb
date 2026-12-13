@@ -1,4 +1,11 @@
-const { listingPhoto, makeElement, priceFormatter, readJson } = window.StayFinder;
+const {
+  getOwnerId,
+  listingPhoto,
+  makeElement,
+  priceFormatter,
+  readJson,
+  savedStaysUrl
+} = window.StayFinder;
 const searchForm = document.querySelector('#search-form');
 const locationInput = document.querySelector('#location');
 const sortSelect = document.querySelector('#sort-order');
@@ -25,7 +32,7 @@ function updateSaveButtons() {
 }
 
 async function loadSavedStayStatus() {
-  const response = await fetch('/api/saved-stays');
+  const response = await fetch(savedStaysUrl());
   const stays = await readJson(response, 'Could not check the saved plan.');
   savedStayKeys = new Set(stays.map(stay => stayKey(stay.listingId, stay.checkIn, stay.checkOut)));
   savedStayStatusReady = true;
@@ -128,7 +135,7 @@ async function saveListing(listingId, button, status) {
     const response = await fetch('/api/saved-stays', {
       method,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ listingId, checkIn, checkOut })
+      body: JSON.stringify({ ownerId: getOwnerId(), listingId, checkIn, checkOut })
     });
     const result = await readJson(
       response,

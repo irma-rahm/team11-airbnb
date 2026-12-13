@@ -12,4 +12,6 @@ One line per request to the AI: date, the prompt, what it did. (The agent adds t
 2026-12-11 | The red feels too bright for it, probably adjust the color and also the icon on the top left should also have the font as the title | Muted the red accents to terracotta and matched the Stay Finder logo typeface to the page titles.
 2026-12-13 | i cannot see the chart at the moment | Auto-selected the first available market and loaded its aggregation-backed chart when the dashboard opens.
 2026-12-13 | City or market seems to can only compare barcelona | Replaced the ambiguous text autocomplete with a visible dropdown, labeled all market options, and retained the default chart.
+2026-12-13 | 帮我完成这个，这样app就完成了是吧，然后script用英文 | Replaced the starter README with a Stay Finder portfolio page and screenshot, and drafted the English three-person video script.
+2026-12-13 | help me improve the app in this way, also update the script | Scoped MongoDB saved plans to a persistent anonymous browser ID, updated the plan copy and README, and revised the English video script.
 

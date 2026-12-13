@@ -13,6 +13,7 @@ const listingSorts = {
   'price-desc': { price: -1 }
 };
 const allowedPriceCaps = new Set(['any', '50', '100', '200']);
+const ownerIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const listingProjection = {
   name: 1,
   price: 1,
@@ -60,7 +61,21 @@ async function start() {
   await client.connect();
   const listings = client.db(process.env.MONGODB_DB).collection('listingsAndReviews');
   const savedStays = client.db(process.env.APP_DB).collection(`${process.env.TEAM}_saved_stays`);
-  await savedStays.createIndex({ listingId: 1, checkIn: 1, checkOut: 1 }, { unique: true });
+  await savedStays.createIndex(
+    { ownerId: 1, listingId: 1, checkIn: 1, checkOut: 1 },
+    { unique: true }
+  );
+  const savedStayIndexes = await savedStays.listIndexes().toArray();
+  const sharedStayIndex = savedStayIndexes.find(index => (
+    index.unique
+    && Object.keys(index.key).length === 3
+    && index.key.listingId === 1
+    && index.key.checkIn === 1
+    && index.key.checkOut === 1
+  ));
+  if (sharedStayIndex) {
+    await savedStays.dropIndex(sharedStayIndex.name);
+  }
 
   app.get('/api/listings', async (req, res) => {
     const location = typeof req.query.location === 'string' ? req.query.location.trim() : '';
@@ -173,9 +188,14 @@ async function start() {
   });
 
   app.get('/api/saved-stays', async (req, res) => {
+    const ownerId = typeof req.query.ownerId === 'string' ? req.query.ownerId : '';
+    if (!ownerIdPattern.test(ownerId)) {
+      return res.status(400).json({ error: 'Could not identify your personal plan. Refresh and try again.' });
+    }
+
     try {
       const saved = await savedStays
-        .find({}, {
+        .find({ ownerId }, {
           projection: {
             listingId: 1,
             name: 1,
@@ -208,7 +228,10 @@ async function start() {
 
   app.post('/api/saved-stays', async (req, res) => {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const { listingId, checkIn, checkOut } = body;
+    const { ownerId, listingId, checkIn, checkOut } = body;
+    if (typeof ownerId !== 'string' || !ownerIdPattern.test(ownerId)) {
+      return res.status(400).json({ error: 'Could not identify your personal plan. Refresh and try again.' });
+    }
     if (typeof listingId !== 'string' || !/^[a-z0-9_-]{1,32}$/i.test(listingId)) {
       return res.status(400).json({ error: 'Choose a valid listing to save.' });
     }
@@ -223,9 +246,10 @@ async function start() {
       }
 
       const result = await savedStays.updateOne(
-        { listingId, checkIn, checkOut },
+        { ownerId, listingId, checkIn, checkOut },
         {
           $setOnInsert: {
+            ownerId,
             listingId,
             checkIn,
             checkOut,
@@ -252,7 +276,10 @@ async function start() {
 
   app.patch('/api/saved-stays', async (req, res) => {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const { listingId, checkIn, checkOut, newCheckIn, newCheckOut } = body;
+    const { ownerId, listingId, checkIn, checkOut, newCheckIn, newCheckOut } = body;
+    if (typeof ownerId !== 'string' || !ownerIdPattern.test(ownerId)) {
+      return res.status(400).json({ error: 'Could not identify your personal plan. Refresh and try again.' });
+    }
     if (typeof listingId !== 'string' || !/^[a-z0-9_-]{1,32}$/i.test(listingId)) {
       return res.status(400).json({ error: 'Choose a valid saved stay to update.' });
     }
@@ -264,7 +291,7 @@ async function start() {
 
     try {
       const result = await savedStays.updateOne(
-        { listingId, checkIn, checkOut },
+        { ownerId, listingId, checkIn, checkOut },
         { $set: { checkIn: newCheckIn, checkOut: newCheckOut, updatedAt: new Date() } }
       );
       if (!result.matchedCount) {
@@ -283,7 +310,10 @@ async function start() {
 
   app.delete('/api/saved-stays', async (req, res) => {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const { listingId, checkIn, checkOut } = body;
+    const { ownerId, listingId, checkIn, checkOut } = body;
+    if (typeof ownerId !== 'string' || !ownerIdPattern.test(ownerId)) {
+      return res.status(400).json({ error: 'Could not identify your personal plan. Refresh and try again.' });
+    }
     if (typeof listingId !== 'string' || !/^[a-z0-9_-]{1,32}$/i.test(listingId)) {
       return res.status(400).json({ error: 'Choose a valid saved stay to remove.' });
     }
@@ -292,7 +322,7 @@ async function start() {
     }
 
     try {
-      const result = await savedStays.deleteOne({ listingId, checkIn, checkOut });
+      const result = await savedStays.deleteOne({ ownerId, listingId, checkIn, checkOut });
       if (!result.deletedCount) {
         return res.status(404).json({ error: 'That saved stay no longer exists.' });
       }
