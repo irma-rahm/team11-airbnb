@@ -16,8 +16,14 @@ const listingsElement = document.querySelector('#listings');
 const messageElement = document.querySelector('#message');
 const resultCountElement = document.querySelector('#result-count');
 const planMessageElement = document.querySelector('#plan-message');
+const compareCountElement = document.querySelector('#compare-count');
+const compareSelectedButton = document.querySelector('#compare-selected');
+const compareMessageElement = document.querySelector('#compare-message');
+const comparisonResultsElement = document.querySelector('#comparison-results');
 let savedStayKeys = new Set();
 let savedStayStatusReady = false;
+const selectedStays = new Map();
+let comparisonRequested = false;
 
 function stayKey(listingId, checkIn, checkOut) {
   return `${listingId}|${checkIn}|${checkOut}`;
@@ -29,6 +35,83 @@ function updateSaveButtons() {
     button.textContent = savedStayKeys.has(key) ? 'Unsave stay' : 'Save stay';
     button.disabled = !savedStayStatusReady || button.dataset.busy === 'true';
   });
+}
+
+function updateCompareSelection() {
+  const count = selectedStays.size;
+  compareCountElement.textContent = `${count} of 3 stays selected`;
+  compareSelectedButton.disabled = count < 2;
+  document.querySelectorAll('.compare-button').forEach(button => {
+    const isSelected = selectedStays.has(button.dataset.listingId);
+    button.textContent = isSelected ? 'Remove from Compare' : 'Add to Compare';
+    button.setAttribute('aria-pressed', String(isSelected));
+  });
+  if (comparisonRequested) renderComparisonTable();
+}
+
+function toggleComparison(listing) {
+  compareMessageElement.textContent = '';
+  if (selectedStays.has(listing.listingId)) {
+    selectedStays.delete(listing.listingId);
+  } else if (selectedStays.size >= 3) {
+    compareMessageElement.textContent = 'You can only compare up to 3 stays. Remove a stay before adding another.';
+    return;
+  } else {
+    selectedStays.set(listing.listingId, listing);
+  }
+  updateCompareSelection();
+}
+
+function renderComparisonTable() {
+  comparisonResultsElement.replaceChildren();
+  if (selectedStays.size < 2) return;
+
+  const stays = Array.from(selectedStays.values());
+  const table = makeElement('table', 'comparison-table');
+  const head = makeElement('thead');
+  const headingRow = makeElement('tr');
+  headingRow.append(makeElement('th', '', 'Stay detail'));
+  stays.forEach((stay, index) => {
+    headingRow.append(makeElement('th', '', `Stay ${index + 1}`));
+  });
+  head.append(headingRow);
+  table.append(head);
+
+  const body = makeElement('tbody');
+  const rows = [
+    ['Listing name', stay => stay.name || 'Unnamed listing'],
+    ['Location', stay => stay.location || 'Location unavailable'],
+    ['Price per night', stay => (
+      typeof stay.price === 'number' && Number.isFinite(stay.price)
+        ? `${priceFormatter.format(stay.price)} / night`
+        : 'Price unavailable'
+    )],
+    ['Rating', stay => stay.rating == null ? 'Not rated' : `★ ${stay.rating} / 100`]
+  ];
+  rows.forEach(([label, getValue]) => {
+    const row = makeElement('tr');
+    row.append(makeElement('th', '', label));
+    stays.forEach(stay => row.append(makeElement('td', '', getValue(stay))));
+    body.append(row);
+  });
+
+  const removeRow = makeElement('tr');
+  removeRow.append(makeElement('th', '', 'Selection'));
+  stays.forEach(stay => {
+    const cell = makeElement('td');
+    const removeButton = makeElement('button', 'comparison-remove-button secondary-button', 'Remove');
+    removeButton.type = 'button';
+    removeButton.setAttribute('aria-label', `Remove ${stay.name || 'listing'} from comparison`);
+    removeButton.addEventListener('click', () => toggleComparison(stay));
+    cell.append(removeButton);
+    removeRow.append(cell);
+  });
+  body.append(removeRow);
+  table.append(body);
+
+  const tableWrapper = makeElement('div', 'comparison-table-wrap');
+  tableWrapper.append(table);
+  comparisonResultsElement.append(tableWrapper);
 }
 
 async function loadSavedStayStatus() {
@@ -71,6 +154,14 @@ function createListingCard(listing) {
   saveStatus.setAttribute('aria-live', 'polite');
   saveButton.addEventListener('click', () => saveListing(listing.listingId, saveButton, saveStatus));
   details.append(saveButton);
+  const compareButton = makeElement('button', 'compare-button');
+  compareButton.type = 'button';
+  compareButton.dataset.listingId = listing.listingId;
+  compareButton.addEventListener('click', () => toggleComparison(listing));
+  details.append(compareButton);
+  const isSelected = selectedStays.has(listing.listingId);
+  compareButton.textContent = isSelected ? 'Remove from Compare' : 'Add to Compare';
+  compareButton.setAttribute('aria-pressed', String(isSelected));
   details.append(saveStatus);
   card.append(details);
   return card;
@@ -177,6 +268,11 @@ searchForm.addEventListener('submit', event => {
 
 sortSelect.addEventListener('change', () => {
   if (locationInput.value.trim()) searchListings();
+});
+
+compareSelectedButton.addEventListener('click', () => {
+  comparisonRequested = true;
+  renderComparisonTable();
 });
 
 maxPriceSelect.addEventListener('change', () => {
