@@ -4,7 +4,7 @@ Find budget-friendly Airbnb stays, save a personal trip plan, and compare averag
 
 ![Stay Finder dashboard comparing average nightly prices in Montreal](public/dashboard-screenshot.png)
 
-**Team demo video:** _Add the team's 3–5 minute video link here before submission._
+**Team demo video:** ( https://youtu.be/g6LvNMlwQQY?si=GRq0tsKApRvAe41_ )
 
 ## What it does
 
